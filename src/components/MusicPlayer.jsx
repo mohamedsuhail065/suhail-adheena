@@ -1,11 +1,14 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react'
 import wedding from '../config/wedding'
 
 /**
  * Plays background music after user interaction.
- * Drop a file at public/music/wedding.mp3 (or update wedding.music.src).
+ * Exposes play()/pause() via ref so playback can start synchronously inside a click/tap gesture.
  */
-export default function MusicPlayer({ playing, enabled, onPlayingChange }) {
+const MusicPlayer = forwardRef(function MusicPlayer(
+  { playing, enabled, onPlayingChange },
+  ref,
+) {
   const audioRef = useRef(null)
 
   useEffect(() => {
@@ -16,10 +19,10 @@ export default function MusicPlayer({ playing, enabled, onPlayingChange }) {
     audioRef.current = audio
 
     const onError = () => {
-      // Missing audio file is fine — player stays silent
       console.info(
-        '[MusicPlayer] Add an audio file at public/music/wedding.mp3 to enable music.',
+        `[MusicPlayer] Could not load audio file at ${wedding.music.src}.`,
       )
+      onPlayingChange?.(false)
     }
     audio.addEventListener('error', onError)
 
@@ -28,13 +31,30 @@ export default function MusicPlayer({ playing, enabled, onPlayingChange }) {
       audio.pause()
       audioRef.current = null
     }
-  }, [])
+  }, [onPlayingChange])
+
+  useImperativeHandle(ref, () => ({
+    play() {
+      const audio = audioRef.current
+      if (!audio) return
+      const playPromise = audio.play()
+      if (playPromise?.catch) {
+        playPromise.catch(() => {
+          onPlayingChange?.(false)
+        })
+      }
+    },
+    pause() {
+      audioRef.current?.pause()
+    },
+  }))
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !enabled) return
 
     if (playing) {
+      if (!audio.paused) return
       const playPromise = audio.play()
       if (playPromise?.catch) {
         playPromise.catch(() => {
@@ -47,4 +67,6 @@ export default function MusicPlayer({ playing, enabled, onPlayingChange }) {
   }, [playing, enabled, onPlayingChange])
 
   return null
-}
+})
+
+export default MusicPlayer

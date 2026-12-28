@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import wedding from './config/wedding'
 import LoadingScreen from './components/LoadingScreen'
@@ -20,9 +20,16 @@ export default function App() {
   const [opened, setOpened] = useState(false)
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [userInteracted, setUserInteracted] = useState(false)
+  const musicRef = useRef(null)
 
   useEffect(() => {
     document.title = wedding.seo.title
+  }, [])
+
+  const handleStartMusic = useCallback(() => {
+    setUserInteracted(true)
+    setMusicPlaying(true)
+    musicRef.current?.play()
   }, [])
 
   const handleOpen = useCallback(() => {
@@ -33,14 +40,28 @@ export default function App() {
 
   const toggleMusic = useCallback(() => {
     setUserInteracted(true)
-    setMusicPlaying((prev) => !prev)
-  }, [])
+    const next = !musicPlaying
+    setMusicPlaying(next)
+    if (next) musicRef.current?.play()
+    else musicRef.current?.pause()
+  }, [musicPlaying])
 
   return (
-    <div className="relative min-h-screen bg-offwhite text-text overflow-x-hidden">
+    <div className="relative min-h-screen bg-offwhite text-text overflow-x-clip">
+      <MusicPlayer
+        ref={musicRef}
+        playing={musicPlaying}
+        enabled={userInteracted}
+        onPlayingChange={setMusicPlaying}
+      />
+
       <AnimatePresence mode="wait">
         {!opened ? (
-          <LoadingScreen key="loading" onOpen={handleOpen} />
+          <LoadingScreen
+            key="loading"
+            onOpen={handleOpen}
+            onStartMusic={handleStartMusic}
+          />
         ) : (
           <motion.main
             key="main"
@@ -64,18 +85,13 @@ export default function App() {
               musicPlaying={musicPlaying}
               onToggleMusic={toggleMusic}
             />
-            <MusicPlayer
-              playing={musicPlaying}
-              enabled={userInteracted}
-              onPlayingChange={setMusicPlaying}
-            />
           </motion.main>
         )}
       </AnimatePresence>
 
       {/* SEO / accessibility landmark */}
       <h1 className="sr-only">
-        {wedding.bride.fullName} & {wedding.groom.fullName} Wedding Invitation
+        {wedding.groom.fullName} & {wedding.bride.fullName} Wedding Invitation
       </h1>
     </div>
   )

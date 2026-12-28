@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion'
-import { FiMapPin, FiPhone } from 'react-icons/fi'
-import { FaHeart } from 'react-icons/fa'
+import { FiMapPin, FiPhone, FiVolume2, FiVolumeX } from 'react-icons/fi'
 import wedding from '../config/wedding'
 
 export default function FloatingButtons({ musicPlaying, onToggleMusic }) {
@@ -9,8 +8,8 @@ export default function FloatingButtons({ musicPlaying, onToggleMusic }) {
   const buttons = [
     {
       id: 'music',
-      label: musicPlaying ? 'Pause music' : 'Play music',
-      icon: FaHeart,
+      label: musicPlaying ? 'Mute music' : 'Play music',
+      icon: musicPlaying ? FiVolume2 : FiVolumeX,
       onClick: onToggleMusic,
       href: null,
       active: musicPlaying,
@@ -32,13 +31,13 @@ export default function FloatingButtons({ musicPlaying, onToggleMusic }) {
   ]
 
   return (
-    <div className="fixed bottom-5 right-4 z-40 flex flex-col gap-3 sm:bottom-8 sm:right-6">
+    <div className="fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-[max(0.85rem,calc(env(safe-area-inset-right)+0.65rem))] z-40 flex flex-col gap-2.5 sm:bottom-8 sm:right-6 sm:gap-3">
       {buttons.map((btn, i) => {
         const Icon = btn.icon
-        const className = `flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-all duration-300 ${
+        const className = `flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full shadow-xl touch-manipulation transition-all duration-300 ${
           btn.active
-            ? 'bg-primary text-cream shadow-[0_8px_22px_rgba(74,34,48,0.28)]'
-            : 'bg-cream/90 text-primary border border-accent/40 backdrop-blur-md hover:bg-accent hover:text-cream hover:shadow-[0_8px_20px_rgba(196,165,116,0.35)]'
+            ? 'bg-accent text-[#36060B] shadow-[0_8px_24px_rgba(223,186,115,0.38)]'
+            : 'bg-[#4A0B11]/90 text-[#F3DCAA] border border-accent/55 backdrop-blur-md hover:bg-accent hover:text-[#36060B] hover:shadow-[0_8px_22px_rgba(223,186,115,0.35)]'
         }`
 
         const content = (
@@ -50,7 +49,7 @@ export default function FloatingButtons({ musicPlaying, onToggleMusic }) {
             whileTap={{ scale: 0.92 }}
             className={className}
           >
-            <Icon size={btn.id === 'music' ? 16 : 18} />
+            <Icon size={18} />
           </motion.span>
         )
 
@@ -75,8 +74,9 @@ export default function FloatingButtons({ musicPlaying, onToggleMusic }) {
             type="button"
             onClick={btn.onClick}
             aria-label={btn.label}
+            aria-pressed={btn.id === 'music' ? btn.active : undefined}
             title={btn.label}
-            className="p-0 border-0 bg-transparent"
+            className="p-0 border-0 bg-transparent cursor-pointer"
           >
             {content}
           </button>
